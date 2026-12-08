@@ -1,12 +1,13 @@
 # Plano de Implementação — PiquetePro24 Frontend (PWA)
 
-Baseado no [TRD v1.1](./TRD_v1.1_Marketplace_Servicos_Locais_PWA.md), incluindo o Adendo v1.2. Este repositório cobre a PWA (React + Vite + Tailwind CSS + Framer Motion), alojada na Vercel, consumindo a API do repositório [PiquetePro24_Backend](https://github.com/Nexel002/PiquePro24_Backend). O plano começou com 7 fases sequenciais, espelhando as fases do backend para permitir avanço paralelo e integração contínua entre os dois repositórios; tem hoje 37 (da Fase 8 em diante, acrescentadas por adendos do TRD).
+Baseado no [TRD v1.1](./TRD_v1.1_Marketplace_Servicos_Locais_PWA.md), incluindo o Adendo v1.2. Este repositório cobre a PWA (React + Vite + Tailwind CSS + Framer Motion), alojada na Vercel, consumindo a API do repositório [PiquetePro24_Backend](https://github.com/Nexel002/PiquePro24_Backend). O plano começou com 7 fases sequenciais, espelhando as fases do backend para permitir avanço paralelo e integração contínua entre os dois repositórios; tem hoje 48 (da Fase 8 em diante, acrescentadas por adendos do TRD; a 47 está reservada, ver abaixo).
 
-> **Estado em 21/10/2026 (TRD Adendos v1.67 e v1.68).** As Fases 0 a 42 estão em `main` e em produção (`https://piquete-pro24-front-end-beta.vercel.app`, versão 0.3.0; as Fases 38 a 42 entraram pelo merge `4b2cbb7`). **A Fase 43** (E2E do CI de volta ao verde e barra «Pedir a 3» no telemóvel, versão 0.3.1) está em `fix/e2e-ecras-de-perfil`, por fazer merge. **A Fase 44** (política de privacidade e base de SEO para o domínio `www.piquetepro24.co.mz`, versão 0.4.0) está em `feat/privacidade-e-seo-base`, por fazer merge; a publicação no domínio tem secção própria no fim (TRD Adendos v1.69 e v1.70). O que falta nas Fases 0 a 42 já não é código:
-> 1. **Validar no browser e no telemóvel** os critérios por marcar das Fases 11 a 37 (quase todos são isso). Nesta máquina os E2E correm com o Edge instalado (`E2E_BROWSER=msedge npx playwright test`); no CI usam o Chromium do Playwright.
+> **Estado em 08/12/2026 (TRD Adendo v1.74).** As Fases 0 a 46 e a 48 estão em `main` e em produção em `https://www.piquetepro24.co.mz`, versão 0.5.0 (merges `138eb54` Fase 43, `fc05f22` Fase 44, `19b0418` Fase 45, `6e44918` Fase 46, `136479e` Fase 48). Verificado em produção a 08/12/2026: `favicon.ico`, `sitemap.xml`, `robots.txt`, `security.txt` e `og-image.jpg` respondem 200; `index, follow` em `/` e `/privacidade`, `noindex` em `/perfil`; a página 404 está no bundle publicado; CSP e HSTS da Fase 45 nos cabeçalhos. **A Fase 47** (landing page, TRD Adendo v1.73, versão 0.6.0) chegou a `main` pelo merge `04e5977` e foi revertida em `099b973`: o código está na branch `feat/landing-page` e o número fica reservado para quando voltar a entrar. A publicação no domínio tem secção própria no fim (TRD Adendos v1.69 e v1.70). O que falta já não é código:
+> 1. **Validar no browser e no telemóvel** os critérios por marcar das Fases 11 a 48 (quase todos são isso). Nesta máquina os E2E correm com o Edge instalado (`E2E_BROWSER=msedge npx playwright test`); no CI usam o Chromium do Playwright.
 > 2. **Fase 7:** depende de um staging que não existe (backend, Fase 7).
 > 3. As **empresas e equipas** (Fases 23 a 26) dependem de 4 migrations do backend sem registo de aplicação (`Doc's/ESQUEMA_BASE_DADOS.md`, no backend).
 > 4. **Backlog** no fim deste plano: correcções e propostas da análise de 21/10/2026, por aprovar. As ideias N1 a N7 têm plano detalhado na secção «Propostas N1 a N7», a seguir ao backlog (TRD Adendo v1.66).
+> 5. **Pull requests do Dependabot por rever** (8 abertos a 08/12/2026). Os de `vitest` 5 (#14), `tailwindcss` 4 (#15), `react` + `@types/react` (#16) e o grupo de desenvolvimento (#18) têm o CI a falhar. As do `vitest` e do `tailwindcss` são as subidas major que já estavam no backlog (Fase 45, desvios).
 
 ---
 
@@ -963,7 +964,7 @@ Continua a ser só uma cache legível ao lado das coordenadas (mostrada em `curr
 
 ## Fase 43 — E2E do CI de volta ao verde e barra «Pedir a 3» no telemóvel
 
-**Estado: implementada em `fix/e2e-ecras-de-perfil` (21/10/2026), por fazer merge. Versão 0.3.1.** Ver Adendo v1.68 do TRD. Só frontend.
+**Estado: implementada em `fix/e2e-ecras-de-perfil` (21/10/2026), em `main` pelo merge `138eb54` e em produção. Versão 0.3.1.** Ver Adendo v1.68 do TRD. Só frontend.
 
 **Problema reportado:** o CI do frontend falhava desde 13/10 (runs #42 a #48) em `e2e/ecras-de-perfil.spec.ts`.
 
@@ -977,14 +978,14 @@ Continua a ser só uma cache legível ao lado das coordenadas (mostrada em `curr
 
 **Critérios de Entrega:**
 - [x] E2E: 25/25 com `E2E_BROWSER=msedge npx playwright test`; 705 testes unitários, lint (só os 2 avisos que já existiam) e build sem erros.
-- [ ] CI verde em `fix/e2e-ecras-de-perfil`.
+- [x] CI verde em `fix/e2e-ecras-de-perfil` (run de 21/10/2026, commit `6ae9648`).
 - [ ] No telemóvel: a pesquisa de profissionais não desliza para o lado, e «Pedir a 3» fica à vista.
 
 ---
 
 ## Fase 44 — Publicação: política de privacidade e base de SEO
 
-**Estado: implementada em `feat/privacidade-e-seo-base` (22/10/2026), por fazer merge. Versão 0.4.0.** Bloco P4 do TRD Adendo v1.69, aprovado pelo utilizador a 22/10/2026; o que foi feito, as decisões e os desvios estão no Adendo v1.70. Só frontend.
+**Estado: implementada em `feat/privacidade-e-seo-base` (22/10/2026), em `main` pelo merge `fc05f22` e em produção. Versão 0.4.0.** Bloco P4 do TRD Adendo v1.69, aprovado pelo utilizador a 22/10/2026; o que foi feito, as decisões e os desvios estão no Adendo v1.70. Só frontend.
 
 **Objetivo:** com o domínio `www.piquetepro24.co.mz` no ar, ter a política de privacidade que o Google exige, deixar indexar só as páginas públicas e mostrar uma pré-visualização decente quando o endereço é partilhado.
 
@@ -998,7 +999,7 @@ Continua a ser só uma cache legível ao lado das coordenadas (mostrada em `curr
 - [x] Testes: lista de páginas contra o `vercel.json` e o `index.html`, sitemap, metadados por rota (públicas e privadas, sem duplicar etiquetas), conteúdo e página da privacidade, ligação no registo — 724 testes, lint (só os 2 avisos que já existiam) e build sem erros.
 - [x] Build: `dist/app.html` com `noindex`, `dist/index.html` com `index, follow`, `sitemap.xml` com as 3 páginas, `.well-known/security.txt` copiado.
 - [x] No browser (Edge, `vite preview`, ecrã de telemóvel): `/privacidade` e `/termos` com título e `canonical` próprios; uma rota privada com `noindex` e sem `canonical`; a política lê-se bem no telemóvel.
-- [ ] Em produção, depois do deploy: `noindex` em `/perfil`, `index, follow` em `/` e `/privacidade`; `sitemap.xml`, `robots.txt`, `security.txt` e `og-image.jpg` respondem 200.
+- [x] Em produção, depois do deploy: `noindex` em `/perfil`, `index, follow` em `/` e `/privacidade`; `sitemap.xml`, `robots.txt`, `security.txt` e `og-image.jpg` respondem 200 (verificado com `curl` a 08/12/2026).
 - [ ] Pré-visualização de `https://www.piquetepro24.co.mz` no WhatsApp com imagem e descrição.
 - [ ] Texto da política revisto por jurista e `geral@piquetepro24.co.mz` confirmado como caixa lida.
 - [ ] Branding do Google com `https://www.piquetepro24.co.mz/privacidade`.
@@ -1024,15 +1025,15 @@ Continua a ser só uma cache legível ao lado das coordenadas (mostrada em `curr
 - [x] `AuthProvider`: sair limpa; outra pessoa a entrar limpa; a mesma a renovar o token não perde nada; o primeiro login no aparelho não apaga — 4 testes (`AuthContext.test.tsx`).
 - [x] `vercel.json`: `connect-src` sem wildcards e com as duas origens, `script-src 'self'`, HSTS — 3 testes (`cabecalhosDeSeguranca.test.ts`).
 - [x] 731 testes unitários, lint (só os 2 avisos que já existiam), build sem erros e sem `api-cache` no `sw.js`; E2E 25/25 com `E2E_BROWSER=msedge`.
-- [ ] Depois do deploy: login com email e com Google no `www` (a CSP só deixa falar com o projecto Supabase indicado), pesquisa e catálogo carregam, upload de foto de perfil funciona; `curl -sI` mostra a CSP nova e o HSTS.
+- [ ] Depois do deploy: login com email e com Google no `www` (a CSP só deixa falar com o projecto Supabase indicado), pesquisa e catálogo carregam, upload de foto de perfil funciona; `curl -sI` mostra a CSP nova e o HSTS. **Parcial:** a CSP com as origens exactas e o HSTS estão nos cabeçalhos de produção (verificado a 08/12/2026); falta o teste de login, pesquisa, catálogo e upload.
 - [ ] No telemóvel: terminar sessão e entrar com outra conta não mostra nada da anterior.
-- [ ] CI verde com as actions fixadas por SHA; o Dependabot abre o primeiro PR.
+- [x] CI verde com as actions fixadas por SHA (run de 22/10/2026, commit `43deeb9`); o Dependabot abriu os primeiros PRs a 22/10/2026 (#10 em diante).
 
 ---
 
 ## Fase 46 — Página 404
 
-**Estado: implementada em `feat/pagina-404` (22/10/2026), por fundir em `main`. Versão 0.5.0. Decisões no TRD, Adendo v1.72. Sem componente de backend.**
+**Estado: implementada em `feat/pagina-404` (22/10/2026), em `main` pelo merge `6e44918` e em produção. Versão 0.5.0. Decisões no TRD, Adendo v1.72. Sem componente de backend.**
 
 **Escopo:**
 - A rota `*` deixa de reencaminhar em silêncio para `/` e passa a mostrar `PaginaNaoEncontrada` (carregada sob pedido): «Perdeste-te no espaço?», o endereço pedido, «Voltar ao início» e, havendo histórico, «Voltar atrás».
@@ -1043,13 +1044,13 @@ Continua a ser só uma cache legível ao lado das coordenadas (mostrada em `curr
 - [x] 4 testes (`PaginaNaoEncontrada.test.tsx`): mostra o endereço, ligação ao início, sem «Voltar atrás» sem histórico, endereço enorme cortado.
 - [x] `tsc -b` e ESLint sem erros nos ficheiros tocados; captura de ecrã a 1280 px e 390 px sem sobreposições.
 - [ ] No telemóvel real: a animação corre fluida num aparelho de gama baixa; com «reduzir movimento» ligado fica estática.
-- [ ] Depois do deploy: `https://www.piquetepro24.co.mz/qualquer-coisa` mostra o 404; «Voltar atrás» volta à página anterior.
+- [ ] Depois do deploy: `https://www.piquetepro24.co.mz/qualquer-coisa` mostra o 404; «Voltar atrás» volta à página anterior. **Parcial:** o ecrã (`PaginaNaoEncontrada`) está no bundle publicado (verificado a 08/12/2026); falta vê-lo no browser.
 
 ---
 
 ## Fase 48 — Favicon nos resultados de pesquisa
 
-**Estado: implementada em `feat/favicon-ico` (22/10/2026), por fundir em `main`. Sem subida de versão (nada que o utilizador veja na app). Decisões no TRD, Adendo v1.74. Sem componente de backend.** Pedido do utilizador: o Google mostrava o globo por omissão em vez do logótipo do PiquetePro24.
+**Estado: implementada em `feat/favicon-ico` (22/10/2026), em `main` pelo merge `136479e` e em produção. Sem subida de versão (nada que o utilizador veja na app). Decisões no TRD, Adendo v1.74. Sem componente de backend.** Pedido do utilizador: o Google mostrava o globo por omissão em vez do logótipo do PiquetePro24.
 
 **Escopo:**
 - `public/favicon.ico` (16, 32 e 48 px) gerado a partir do `pwa-192x192.png` por `scripts/gerar-favicon.mjs` (sem dependências).
@@ -1057,7 +1058,7 @@ Continua a ser só uma cache legível ao lado das coordenadas (mostrada em `curr
 
 **Critérios de Entrega:**
 - [x] `favicon.ico` com as três imagens e o desenho do logótipo legível a 48 px; `index.html` com as duas ligações; testes e build sem erros.
-- [ ] Depois do deploy: `https://www.piquetepro24.co.mz/favicon.ico` devolve 200 com `image/x-icon`; no Search Console, «Pedir indexação» da página inicial.
+- [ ] Depois do deploy: `https://www.piquetepro24.co.mz/favicon.ico` devolve 200 com `image/x-icon`; no Search Console, «Pedir indexação» da página inicial. **Parcial:** devolve 200 com `image/vnd.microsoft.icon` (o tipo oficial do ICO, equivalente) e o `index.html` publicado tem as duas ligações (verificado a 08/12/2026); falta o pedido de indexação no Search Console.
 - [ ] O ícone aparece nos resultados do Google (depende do Google: dias a semanas, e não há forma de o forçar).
 
 ---
@@ -1081,7 +1082,7 @@ Fase 0 (Fundação PWA)
                                              ├─> Fases 23–26 (Empresas e equipas — backend 25–28)
                                              └─> Fase 27 (Pedido directo — backend 29) ─> Fase 28 (Contacto no catálogo — backend 30)
 
-Só frontend, sem dependência do backend: Fases 29, 33, 35 e 36 (localização), 30 e 37 (aviso e actualização da app).
+Só frontend, sem dependência do backend: Fases 29, 33, 35 e 36 (localização), 30 e 37 (aviso e actualização da app), 43 (CI e barra «Pedir a 3»), 44 e 48 (publicação, SEO e favicon), 46 (página 404). A Fase 45 corresponde à 36 do backend, mas não depende dela.
 ```
 
 **Alinhamento com o Backend:** cada fase deste plano depende do endpoint correspondente já estar disponível (ainda que em staging) no repositório [PiquetePro24_Backend](https://github.com/Nexel002/PiquePro24_Backend) — Fase 1 ↔ Backend Fase 2, Fase 2/3 ↔ Backend Fase 3, Fase 4 ↔ Backend Fases 4-5, Fase 7 ↔ Backend Fase 7. A documentação OpenAPI publicada desde cedo pelo backend (ver Adendo v1.2 no plano do backend) é o contrato de referência para desbloquear o desenvolvimento do frontend antes de cada endpoint estar 100% pronto (mock local contra o schema documentado).
