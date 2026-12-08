@@ -1,9 +1,9 @@
 # Plano de Implementação — PiquetePro24 Frontend (PWA)
 
-Baseado no [TRD v1.1](./TRD_v1.1_Marketplace_Servicos_Locais_PWA.md), incluindo o Adendo v1.2. Este repositório cobre a PWA (React + Vite + Tailwind CSS + Framer Motion), alojada na Vercel, consumindo a API do repositório [PiquetePro24_Backend](https://github.com/Nexel002/PiquePro24_Backend). O plano começou com 7 fases sequenciais, espelhando as fases do backend para permitir avanço paralelo e integração contínua entre os dois repositórios; tem hoje 48 (da Fase 8 em diante, acrescentadas por adendos do TRD; a 47 está reservada, ver abaixo).
+Baseado no [TRD v1.1](./TRD_v1.1_Marketplace_Servicos_Locais_PWA.md), incluindo o Adendo v1.2. Este repositório cobre a PWA (React + Vite + Tailwind CSS + Framer Motion), alojada na Vercel, consumindo a API do repositório [PiquetePro24_Backend](https://github.com/Nexel002/PiquePro24_Backend). O plano começou com 7 fases sequenciais, espelhando as fases do backend para permitir avanço paralelo e integração contínua entre os dois repositórios; tem hoje 50 (da Fase 8 em diante, acrescentadas por adendos do TRD; a 47 está reservada, ver abaixo).
 
-> **Estado em 08/12/2026 (TRD Adendo v1.74).** As Fases 0 a 46 e a 48 estão em `main` e em produção em `https://www.piquetepro24.co.mz`, versão 0.5.0 (merges `138eb54` Fase 43, `fc05f22` Fase 44, `19b0418` Fase 45, `6e44918` Fase 46, `136479e` Fase 48). Verificado em produção a 08/12/2026: `favicon.ico`, `sitemap.xml`, `robots.txt`, `security.txt` e `og-image.jpg` respondem 200; `index, follow` em `/` e `/privacidade`, `noindex` em `/perfil`; a página 404 está no bundle publicado; CSP e HSTS da Fase 45 nos cabeçalhos. **A Fase 47** (landing page, TRD Adendo v1.73, versão 0.6.0) chegou a `main` pelo merge `04e5977` e foi revertida em `099b973`: o código está na branch `feat/landing-page` e o número fica reservado para quando voltar a entrar. A publicação no domínio tem secção própria no fim (TRD Adendos v1.69 e v1.70). O que falta já não é código:
-> 1. **Validar no browser e no telemóvel** os critérios por marcar das Fases 11 a 48 (quase todos são isso). Nesta máquina os E2E correm com o Edge instalado (`E2E_BROWSER=msedge npx playwright test`); no CI usam o Chromium do Playwright.
+> **Estado em 08/12/2026 (TRD Adendo v1.76).** As Fases 0 a 46 e 48 a 50 estão em `main` e em produção em `https://www.piquetepro24.co.mz`, versão 0.6.0 (as Fases 49 e 50 entraram a 08/12/2026, depois da Fase 37 do backend; merges `138eb54` Fase 43, `fc05f22` Fase 44, `19b0418` Fase 45, `6e44918` Fase 46, `136479e` Fase 48). Verificado em produção a 08/12/2026: `favicon.ico`, `sitemap.xml`, `robots.txt`, `security.txt` e `og-image.jpg` respondem 200; `index, follow` em `/` e `/privacidade`, `noindex` em `/perfil`; a página 404 está no bundle publicado; CSP e HSTS da Fase 45 nos cabeçalhos. **A Fase 47** (landing page, TRD Adendo v1.73, versão 0.6.0) chegou a `main` pelo merge `04e5977` e foi revertida em `099b973`: o código está na branch `feat/landing-page` e o número fica reservado para quando voltar a entrar. A publicação no domínio tem secção própria no fim (TRD Adendos v1.69 e v1.70). O que falta já não é código:
+> 1. **Validar no browser e no telemóvel** os critérios por marcar das Fases 11 a 50 (quase todos são isso). Nesta máquina os E2E correm com o Edge instalado (`E2E_BROWSER=msedge npx playwright test`); no CI usam o Chromium do Playwright.
 > 2. **Fase 7:** depende de um staging que não existe (backend, Fase 7).
 > 3. As **empresas e equipas** (Fases 23 a 26) dependem de 4 migrations do backend sem registo de aplicação (`Doc's/ESQUEMA_BASE_DADOS.md`, no backend).
 > 4. **Backlog** no fim deste plano: correcções e propostas da análise de 21/10/2026, por aprovar. As ideias N1 a N7 têm plano detalhado na secção «Propostas N1 a N7», a seguir ao backlog (TRD Adendo v1.66).
@@ -1063,6 +1063,55 @@ Continua a ser só uma cache legível ao lado das coordenadas (mostrada em `curr
 
 ---
 
+## Fase 49 — Refacção e Consolidação do Fluxo de Ecrãs
+
+**Estado: implementada em `refactor/fluxo-de-telas` (28/10/2026), em `main` a 08/12/2026 (com `main` fundido na branch: lint, 735 testes unitários, build e E2E 25/25 com o Edge). Versão 0.6.0. Decisões no TRD, Adendo v1.75. Sem componente de backend.** Pedido do utilizador: analisar toda a sequência de uso do sistema para Cliente, Profissional/Empresa/Técnico e Admin, retirar ecrãs redundantes ou desnecessários e consolidar o fluxo de ecrãs mantendo compatibilidade retroactiva com todos os links de emails transaccionais.
+
+**Escopo:**
+- **Onboarding unificado (`/completar-perfil/telefone`):** quando falta telefone e localização (ex.: registo por Google), o passo 2 (`LocationForm`) surge directamente no mesmo ecrã logo após gravar o telefone, sem redireccionamento em cascata. A rota `/completar-perfil/localizacao` permanece funcional para quem entra já com telefone.
+- **Cliente — central de pedidos unificada (`/os-meus-pedidos`):**
+  - Ecrã com 3 separadores (`?tab=pedidos | recorrentes | profissionais` via `useSeparadorDoEndereco`): «Pedidos Activos e Histórico», «Serviços Recorrentes» (`ConteudoDeRecorrentes`) e «Os Meus Profissionais» (`ConteudoDeProfissionais`).
+  - As propostas de um pedido a 3 profissionais expandem-se inline dentro do próprio cartão do pedido (`PropostasDoPedido`); a rota `/os-meus-pedidos/:id/propostas` continua activa para links directos vindos de emails transaccionais.
+  - Removido `<HistoricoDePedidos />` de `/perfil` (duplicava `/os-meus-pedidos`).
+  - Unificado o formulário de criação de pedido em `NewServiceRequest.tsx` (`/novo-pedido` para 3 profissionais ou `?professionalId=X`, e `/solicitar/:id` para pedido directo).
+  - Na Home do cliente, reduzidos os atalhos rápidos para 3 («Novo Pedido», «Os Meus Pedidos», «O Meu Perfil»).
+  - O cartão de cada pedido (estado, contacto, técnico, propostas inline, avaliação, repetição, denúncia, concluir/cancelar) saiu de `MyServiceRequests.tsx` para `components/pedidos/CartaoDoPedidoDoCliente.tsx`, e o formulário de avaliação para `components/pedidos/ReviewForm.tsx`: com os 3 separadores, a página tinha passado a acumular tudo (327 linhas) — fica só com separadores, estados da lista e as mutations de concluir/cancelar. Sem mudança de comportamento.
+- **Profissional e Técnico — área de trabalho e verificação unificadas:**
+  - `/pedidos-recebidos` passa a ser a central «Os Meus Trabalhos» com 3 separadores (`?tab=convites | em-curso | recorrentes`), integrando `ConteudoTrabalhosAceites` e `RecorrenciasDoProfissional`.
+  - `/verificacao-identidade` (`Kyc.tsx`) integra `SecaoDeCredenciais` para `PROFESSIONAL` e `TECHNICIAN` num único ecrã de «Verificação de identidade e credenciais».
+- **Admin — consolidação de separadores e eliminação de duplicações:**
+  - Em `/admin/visao-geral`, fundidos «Painel» e «Métricas» num único separador «Painel e Métricas» (`AdminDashboard.tsx`, sem a grelha redundante de 13 atalhos que repetia a barra lateral), e integrado o quadro «Procura sem Oferta» (`SecaoDaProcura`) dentro de «Relatórios» (`AdminReports.tsx`).
+  - Em `/admin/utilizadores`, adicionado o 5.º separador «Administradores» (`?tab=administradores`, `AdminAdmins`), retirando-o de `/admin/mais`; a secção «Mais» passa a chamar-se «Plataforma» na barra lateral.
+- **Redireccionamentos retrocompatíveis (`<Navigate ... replace />`):** `/os-meus-profissionais` → `/os-meus-pedidos?tab=profissionais`; `/servicos-recorrentes` → `/os-meus-pedidos?tab=recorrentes`; `/pedidos-proximos` → `/pedidos-recebidos`; `/trabalhos-aceites` → `/pedidos-recebidos?tab=em-curso`; `/credenciais` → `/verificacao-identidade`; `?tab=metricas` → `?tab=painel`; `?tab=procura` → `?tab=relatorios`; `/admin/mais?tab=administradores` → `/admin/utilizadores?tab=administradores`.
+- Versão `0.6.0` no `package.json` e entrada correspondente em `src/data/novidadesPorVersao.json`.
+
+**Critérios de Entrega:**
+- [x] Todos os testes unitários e de componente actualizados e verdes (`730/730` testes em 94 ficheiros, incluindo `CompletePhone.test.tsx`, `Profile.test.tsx`, `MyServiceRequests.test.tsx`, `ReceivedInvitations.test.tsx`, `Kyc.test.tsx`, `AdminDashboard.test.tsx`, `AdminReports.test.tsx`, `AdminUsers.test.tsx`, `LayoutDeAdmin.test.tsx` e `versoes.test.ts`).
+- [x] `npm run lint` e `npm run build` limpos sem erros.
+- [ ] Validar no browser (1280 px e 390 px) a navegação pelos separadores em `/os-meus-pedidos`, `/pedidos-recebidos`, `/admin/visao-geral` e `/admin/utilizadores`, e os redireccionamentos das rotas antigas.
+
+---
+
+## Fase 50 — Lista de utilizadores do painel: separadores com totais e redesenho
+
+**Estado: implementada em `refactor/fluxo-de-telas` (29/10/2026), em `main` a 08/12/2026 com a Fase 49, depois do Backend Fase 37. Decisões no TRD, Adendo v1.76. Depende do Backend Fase 37 (`/admin/users/counts` e `?group=`).** Pedido do utilizador, em refinamento dos ecrãs da Fase 49.
+
+**Escopo:**
+- **Separadores de `/admin/utilizadores`:** Todos · Clientes · Técnicos · Empresas · Administradores (`?tab=todos|clientes|tecnicos|empresas|administradores`), cada um com o total (`useAdminUserCounts`). «Técnicos» inclui os profissionais singulares; «Empresas» são os `PROFESSIONAL` do tipo `COMPANY`. Sem totais (a carregar ou erro) o separador mostra só o rótulo, não um «0». Mudar o papel de um utilizador invalida os totais. O antigo `?tab=profissionais` cai em «Todos» (valor desconhecido).
+- **Separador activo:** sublinhado de 3 px na cor primária. A linha de base passou a ser uma sombra interior do contentor: com `overflow-x-auto`, a borda sobreposta por margem negativa ficava cortada a 1 px.
+- **Redesenho do painel de admin** (alterações do utilizador, registadas aqui): lista de utilizadores em tabela com linha expansível e pesquisa com sugestões instantâneas; barra lateral e cabeçalho; ícones; `Paginacao`.
+- **Organização (God Components):** `AdminUsers.tsx` (235 → ~140 linhas) perdeu a pesquisa e a filtragem para `PesquisaDeUtilizadores`, `AvatarDoUtilizador` e `utilizadores.ts`; `BarraLateral.tsx` (194 → 132) perdeu o menu do perfil para `MenuDoPerfil`. Na Fase 49, `MyServiceRequests.tsx` (327 → 104) perdeu o cartão do pedido e o formulário de avaliação.
+- **Tipografia:** Google Sans via Google Fonts (`index.html`, `index.css`, `tailwind.config.js`); CSP do `vercel.json` alargada a `fonts.googleapis.com` e `fonts.gstatic.com`; o carregamento das fontes locais saiu de `main.tsx`.
+
+**Critérios de entrega:**
+- [x] `tsc -b` limpo; `npm run lint` sem erros; testes de `src/pages` e `src/components/admin` verdes (334), com casos novos para os 5 separadores, os totais, o estado sem totais e o grupo pedido ao servidor.
+- [ ] Validar no browser (1280 px e 390 px) os separadores, o sublinhado e os totais contra o backend com a Fase 37.
+- [ ] Corrigir a coluna «Estado» da tabela, que mostra sempre «Activo»: `AdminUserSummary` não traz `banned_until`, por isso uma conta banida aparece como activa.
+- [ ] Decidir as fontes: o `@fontsource/open-sans` está em `package.json` sem uso, `inter` e `outfit` ficaram sem uso, e offline a PWA perde a tipografia (motivo da escolha original, Adendo v1.11).
+- [ ] Versão e `novidadesPorVersao.json` (a Fase 49 já usa 0.6.0).
+
+---
+
 ## Resumo de Dependências entre Fases
 
 ```
@@ -1082,7 +1131,7 @@ Fase 0 (Fundação PWA)
                                              ├─> Fases 23–26 (Empresas e equipas — backend 25–28)
                                              └─> Fase 27 (Pedido directo — backend 29) ─> Fase 28 (Contacto no catálogo — backend 30)
 
-Só frontend, sem dependência do backend: Fases 29, 33, 35 e 36 (localização), 30 e 37 (aviso e actualização da app), 43 (CI e barra «Pedir a 3»), 44 e 48 (publicação, SEO e favicon), 46 (página 404). A Fase 45 corresponde à 36 do backend, mas não depende dela.
+Só frontend, sem dependência do backend: Fases 29, 33, 35 e 36 (localização), 30 e 37 (aviso e actualização da app), 43 (CI e barra «Pedir a 3»), 44 e 48 (publicação, SEO e favicon), 46 (página 404) e 49 (consolidação do fluxo de ecrãs). A Fase 45 corresponde à 36 do backend, mas não depende dela. A Fase 50 depende do Backend Fase 37.
 ```
 
 **Alinhamento com o Backend:** cada fase deste plano depende do endpoint correspondente já estar disponível (ainda que em staging) no repositório [PiquetePro24_Backend](https://github.com/Nexel002/PiquePro24_Backend) — Fase 1 ↔ Backend Fase 2, Fase 2/3 ↔ Backend Fase 3, Fase 4 ↔ Backend Fases 4-5, Fase 7 ↔ Backend Fase 7. A documentação OpenAPI publicada desde cedo pelo backend (ver Adendo v1.2 no plano do backend) é o contrato de referência para desbloquear o desenvolvimento do frontend antes de cada endpoint estar 100% pronto (mock local contra o schema documentado).
@@ -1117,12 +1166,12 @@ Origem: TRD Adendo v1.65. **Nada aqui está aprovado.** Cada item, quando aprova
 - [ ] D5 — selfie com o BI no ecrã de KYC.
 
 **Ideias novas (Adendo v1.65, D7 — plano detalhado no TRD Adendo v1.66 e na secção «Propostas N1 a N7» abaixo):**
-- [ ] N1 — zona de atendimento do profissional.
+- [x] N1 — zona de atendimento do profissional. → **Fase 38** (em produção desde 21/10/2026).
 - [ ] N2 — preço indicativo por serviço.
-- [ ] N3 — serviços recorrentes (depois dos problemas 6 e 7).
-- [ ] N4 — procura sem oferta e avisos ao cliente.
-- [ ] N5 — selos de credenciais.
-- [ ] N6 — clientes empresariais e locais guardados.
+- [x] N3 — serviços recorrentes. → **Fase 42** (em produção desde 21/10/2026; aprovada antes dos problemas 6 e 7).
+- [x] N4 — procura sem oferta e avisos ao cliente. → **Fase 39** (em produção desde 21/10/2026).
+- [x] N5 — selos de credenciais. → **Fase 41** (em produção desde 21/10/2026).
+- [x] N6 — clientes empresariais e locais guardados. → **Fase 40** (em produção desde 21/10/2026).
 - [ ] N7 — pagamento do serviço pela app, com comissão (bloqueada pelo parecer jurídico e pelo M-Pesa real).
 
 **Técnico (Adendo v1.65, parte E):**
