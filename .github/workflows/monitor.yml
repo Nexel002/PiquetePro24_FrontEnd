@@ -1,0 +1,62 @@
+# Monitor da produção (TRD Adendo v1.77; plano do backend, Fase 38). De 15 em 15 minutos
+# verifica o /health da API e a página inicial do site. Se falhar, o GitHub envia um email a
+# quem fez o último commit que mexeu no `schedule` deste ficheiro (é assim que o GitHub
+# notifica falhas de workflows agendados).
+#
+# Vive neste repositório, e não no do backend, porque este é público: aqui os minutos do
+# GitHub Actions são gratuitos. No backend (privado) seriam ~2900 minutos por mês só para
+# isto, acima dos 2000 do plano gratuito, e o CI e o deploy ficariam sem minutos.
+#
+# Limites: o GitHub pode atrasar execuções agendadas alguns minutos (ou saltar uma em horas de
+# muita carga); e desliga os workflows agendados de um repositório público ao fim de 60 dias
+# sem commits — nesse caso, reactivar no separador Actions.
+name: Monitor
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+# Nenhum passo lê nem escreve no repositório (TRD Adendo v1.71, item S2).
+permissions: {}
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: API — /health com a base de dados alcançável
+        # Três tentativas com 20 s entre elas: uma máquina a arrancar depois de um deploy ou um
+        # pico de rede não deve gerar um alerta; três falhas seguidas (~1 min) sim.
+        run: |
+          for tentativa in 1 2 3; do
+            corpo=$(curl -sS --max-time 20 -w '\n%{http_code}' https://piquetepro24-backend.fly.dev/health || true)
+            codigo=$(printf '%s' "$corpo" | tail -n1)
+            if [ "$codigo" = "200" ] && printf '%s' "$corpo" | grep -q '"database":"reachable"'; then
+              echo "OK na tentativa $tentativa"
+              exit 0
+            fi
+            echo "Tentativa $tentativa falhou: HTTP $codigo — $(printf '%s' "$corpo" | head -n1 | cut -c1-200)"
+            sleep 20
+          done
+          echo "::error::A API não responde bem ao /health há ~1 minuto (3 tentativas)."
+          exit 1
+
+      - name: Site — página inicial
+        if: always()
+        run: |
+          for tentativa in 1 2 3; do
+            codigo=$(curl -sS -o /dev/null --max-time 20 -w '%{http_code}' https://www.piquetepro24.co.mz/ || true)
+            if [ "$codigo" = "200" ]; then
+              echo "OK na tentativa $tentativa"
+              exit 0
+            fi
+            echo "Tentativa $tentativa falhou: HTTP $codigo"
+            sleep 20
+          done
+          echo "::error::O site www.piquetepro24.co.mz não responde 200 há ~1 minuto (3 tentativas)."
+          exit 1
