@@ -1350,7 +1350,7 @@ Plano completo e justificações no TRD, Adendo v1.69; decisões tomadas e estad
 - [ ] Lista mensal de perguntas aos motores de IA (Adendo v1.69, G7).
 
 **P8 — Antes de abrir ao público**
-- [ ] Monitorização externa de `https://www.piquetepro24.co.mz` e registo de erros no browser.
+- [ ] Monitorização externa de `https://www.piquetepro24.co.mz` e registo de erros no browser. **Monitor:** `.github/workflows/monitor.yml` neste repositório (página inicial e `/health` da API de 15 em 15 min; TRD Adendo v1.77, backend Fase 38) — marca-se quando estiver em `main` e com uma execução verde. **Registo de erros no browser:** por decidir (a decisão de 08/12/2026 foi só para a API: fica `flyctl logs`).
 - [ ] `VITE_MONTRA_DE_DEMONSTRACAO` vazio em produção.
 
 **P9 — Corte do domínio antigo**

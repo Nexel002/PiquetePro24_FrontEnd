@@ -3,7 +3,7 @@
 | Campo | Detalhe |
 |---|---|
 | Projeto | Marketplace de Serviços Locais PWA (Moçambique) |
-| Versão | 1.1 + Adendos v1.2 a [v1.76](#adendo-v176) (o último adendo é sempre o mais recente; um adendo prevalece sobre o corpo original e sobre os adendos anteriores que contradiga) |
+| Versão | 1.1 + Adendos v1.2 a [v1.77](#adendo-v177) (o último adendo é sempre o mais recente; um adendo prevalece sobre o corpo original e sobre os adendos anteriores que contradiga) |
 | Autor | Engenheiro de Software Lead |
 | Estado | **Em produção** (backend no Fly.io, frontend na Vercel) desde 12/10/2026; ~~Aprovado para Desenvolvimento (Sprint 0)~~ — revisto a 21/10/2026 (Adendo v1.65) |
 
@@ -38,6 +38,7 @@ Com mais de 70 adendos, a regra actual de uma área está muitas vezes no adendo
 | Painel de admin | Menu lateral com 5 secções (KYC, Utilizadores + Administradores, Pedidos, Visão Geral, Plataforma) e separadores `?tab=` consolidados; utilizadores em Todos/Clientes/Técnicos/Empresas/Administradores com totais | Adendos v1.59, v1.75, v1.76 |
 | Indexação e privacidade | Só `/`, `/termos` e `/privacidade` são indexáveis (lista em `src/lib/paginasPublicas.ts`); o resto recebe `app.html` com `noindex`; política de privacidade em `/privacidade` (rascunho para jurista) | Adendo v1.70 |
 | Publicação, SEO e GEO | Plano P1–P9 e decisões D1–D8; feitos P1 (parcial), P2 (parcial) e P4 | Adendos v1.69, v1.70 |
+| Operação | Monitor de 15 em 15 min (`/health` da API e página inicial) num workflow do GitHub Actions no repositório do frontend; cópia semanal da base à mão (`npm run copia`, fica na máquina de quem corre); erros só nos `flyctl logs` | Adendo v1.77 |
 | Zona de atendimento, procura sem oferta, clientes empresariais, selos de credenciais, serviços recorrentes | Em produção desde 21/10/2026 (merges backend `3f3d4a1`, frontend `4b2cbb7`), migrations aplicadas | Adendos v1.66 a v1.68 |
 
 ---
@@ -2804,3 +2805,40 @@ Problemas, por categoria OWASP: banimento que não fechava a sessão nem tirava 
 **Critérios de entrega correspondentes:** backend Fase 37, frontend Fase 50.
 
 **Notas de deploy:** sem migrations nem variáveis novas. Backend primeiro, depois o frontend (que chama `/admin/users/counts`). A CSP nova só tem efeito com o deploy do `vercel.json`.
+
+## Adendo v1.77
+
+### Abertura ao público: monitor, cópia semanal, registo de erros e latência medida (08/12/2026)
+
+**Estado: em `main` a 08/12/2026 — backend Fase 38 (`feat/monitor-e-copia-semanal`) e workflow do monitor no frontend (`feat/monitor-do-health`); falta a primeira cópia real e ver o monitor verde no GitHub. Sem migrations nem variáveis da app; uma variável opcional nova só para o script da cópia (`SUPABASE_DB_URL`).** Itens do bloco P8 do Adendo v1.69 («antes de abrir ao público») e da Fase 7, decididos pelo utilizador a 08/12/2026.
+
+#### A. Decisões do utilizador (08/12/2026)
+
+- **Monitor do `/health`: GitHub Actions**, sem serviço externo. Workflow agendado de 15 em 15 minutos que chama `https://piquetepro24-backend.fly.dev/health` (exige 200 e `"database":"reachable"`) e `https://www.piquetepro24.co.mz/` (200), com 3 tentativas a 20 s de intervalo antes de falhar. A falha chega por email a quem fez o último commit no `schedule` do ficheiro.
+- **Cópia semanal da base: à mão, com script** (`npm run copia`, `scripts/copia-base-de-dados.mjs`): `pg_dump` em formato custom dos esquemas `public`, `auth` e `storage` (só metadados — os ficheiros dos buckets não entram) para `copias/`, no `.gitignore`. Escolhida em vez de uma cópia automática no GitHub para que os dados pessoais dos utilizadores não fiquem guardados fora da máquina de quem a corre.
+- **Registo de erros: fica só `flyctl logs`.** Reavaliado antes da abertura ao público, como pedia o backlog (Adendo v1.65, parte E): mantém-se a decisão anterior, sem Sentry nem outro serviço.
+
+#### B. Desvio: o monitor vive no repositório do frontend
+
+O utilizador escolheu «GitHub Actions no repositório do backend». O backend é privado: no plano gratuito tem 2000 minutos por mês, e cada execução conta pelo menos 1 minuto — de 15 em 15 minutos seriam ~2900 minutos só para o monitor, e o CI e o deploy ficariam sem minutos. O frontend é público e aí os minutos são gratuitos. O workflow (`.github/workflows/monitor.yml`) vigia as duas partes do sistema. **Limites:** o GitHub pode atrasar ou saltar execuções agendadas em horas de muita carga; e desliga os workflows agendados de um repositório público ao fim de 60 dias sem commits (reactivar no separador Actions).
+
+#### C. Latência medida desde Maputo (Fase 7)
+
+Primeira medição a 08/12/2026, ~13h (hora de Maputo), de um portátil na Matola em rede Vodacom Moçambique, 20 pedidos a `/health`:
+
+| Troço | Mínimo | Mediana | p90 |
+|---|---|---|---|
+| TCP até à entrada do Fly (Joanesburgo, `-jnb` no `fly-request-id`) | 48 ms | 67 ms | 108 ms |
+| TLS completo | 135 ms | 187 ms | 262 ms |
+| Entrada → `fra` → base de dados → volta | 271 ms | 298 ms | 457 ms |
+| Total até ao primeiro byte (ligação nova) | 431 ms | 489 ms | 677 ms |
+
+**Correcção ao procedimento do runbook (secção 6):** o Fly usa anycast, por isso o `time_connect` do `curl` mede só até à entrada mais próxima (Joanesburgo), não até Frankfurt. O custo de estar em `fra` aparece no troço «entrada → fra → volta» (`time_starttransfer - time_appconnect`), ~300 ms por pedido. Uma amostra, uma rede e uma hora não chegam para a decisão de manter ou mudar de região (Adendo v1.3): falta repetir em rede móvel e a outras horas.
+
+#### D. Email no domínio (P2)
+
+DNS confirmado a 08/12/2026: MX do Zoho, SPF `v=spf1 include:zohomail.com ~all`, DKIM no selector `zmail`, DMARC `p=none` com relatórios para `geral@piquetepro24.co.mz`. Passaram 7 semanas desde 22/10/2026; a subida para `p=quarantine` depende de os relatórios DMARC não mostrarem falhas, e isso só se vê na caixa `geral@`.
+
+**Critérios de entrega correspondentes:** backend, Fase 38; frontend, publicação P8.
+
+**Notas de deploy:** backend sem impacto em produção (um script e documentação; o deploy republica o mesmo código). Frontend: o monitor só começa a correr quando o `monitor.yml` estiver em `main`; correr uma vez à mão (Actions → Monitor → Run workflow) para confirmar.
