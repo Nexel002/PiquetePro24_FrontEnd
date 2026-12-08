@@ -1,3 +1,5 @@
+// Corre em Node (lê ficheiros ou o ambiente): o Vitest 5 já não traz os tipos do Node.
+/// <reference types="node" />
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import { aplicarMetadados } from './metadadosDaPagina'

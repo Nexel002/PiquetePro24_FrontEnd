@@ -7,7 +7,7 @@ Baseado no [TRD v1.1](./TRD_v1.1_Marketplace_Servicos_Locais_PWA.md), incluindo 
 > 2. **Fase 7:** depende de um staging que não existe (backend, Fase 7).
 > 3. As **empresas e equipas** (Fases 23 a 26) dependem de 4 migrations do backend sem registo de aplicação (`Doc's/ESQUEMA_BASE_DADOS.md`, no backend).
 > 4. **Backlog** no fim deste plano: correcções e propostas da análise de 21/10/2026, por aprovar. As ideias N1 a N7 têm plano detalhado na secção «Propostas N1 a N7», a seguir ao backlog (TRD Adendo v1.66).
-> 5. **Pull requests do Dependabot por rever** (8 abertos a 08/12/2026). Os de `vitest` 5 (#14), `tailwindcss` 4 (#15), `react` + `@types/react` (#16) e o grupo de desenvolvimento (#18) têm o CI a falhar. As do `vitest` e do `tailwindcss` são as subidas major que já estavam no backlog (Fase 45, desvios).
+> 5. **Dependabot (revisto a 08/12/2026):** entraram as GitHub Actions (`checkout` 7, `setup-node` 7, `upload-artifact` 7), os grupos producao e desenvolvimento e o `vitest` 5 (#9, #10, #14, #17, #18, #19). O grupo desenvolvimento falhava porque o `eslint-plugin-react-refresh` 0.5 exige ESLint 9: fica na 0.4 e o `dependabot.yml` ignora a 0.5 até essa migração. **Por decidir (migrações):** `tailwindcss` 4 (#15) e React 19 (#16, que precisa também de `react-dom` e `@types/react-dom` 19).
 
 ---
 
@@ -1180,7 +1180,7 @@ Origem: TRD Adendo v1.65. **Nada aqui está aprovado.** Cada item, quando aprova
 - [ ] `README.md` do repositório.
 
 **Segurança — o que ficou da auditoria OWASP de 22/10/2026 (TRD Adendo v1.71):**
-- [ ] Subir o `vitest` de 3 para 5 (traz o `tinypool` e o `@vitest/mocker` corrigidos — críticas, só em testes).
+- [x] Subir o `vitest` de 3 para 5 (traz o `tinypool` e o `@vitest/mocker` corrigidos — críticas, só em testes). **Feito a 08/12/2026** (PR #14 do Dependabot): os 4 testes que usam APIs do Node passam a referenciar os tipos do Node, que o Vitest 3 trazia indirectamente.
 - [ ] Subir o `tailwindcss` de 3 para 4 (traz o `braces` e o `postcss-selector-parser` corrigidos — altas e moderadas, só no build); é uma migração de configuração e estilos, com revisão visual dos ecrãs.
 
 ---
