@@ -11,7 +11,7 @@
 
 ## 0. Leitura rápida — regras em vigor (22/10/2026)
 
-Com 64 adendos, a regra actual de uma área está muitas vezes no adendo mais recente que a tocou e não no corpo. Esta tabela aponta para lá. É um índice, não substitui os adendos; actualizar a linha da área sempre que um adendo novo mudar uma regra.
+Com mais de 70 adendos, a regra actual de uma área está muitas vezes no adendo mais recente que a tocou e não no corpo. Esta tabela aponta para lá. É um índice, não substitui os adendos; actualizar a linha da área sempre que um adendo novo mudar uma regra.
 
 | Área | Regra em vigor | Onde |
 |---|---|---|
@@ -2726,7 +2726,7 @@ Problemas, por categoria OWASP: banimento que não fechava a sessão nem tirava 
 
 ### Página 404 (22/10/2026)
 
-**Estado: implementada em `feat/pagina-404`, frontend Fase 46, versão 0.5.0; por validar no browser e no telemóvel. Sem componente de backend.**
+**Estado: em produção — frontend Fase 46, versão 0.5.0, em `main` pelo merge `6e44918` (confirmado a 08/12/2026: o ecrã está no bundle publicado); por validar no browser e no telemóvel. Sem componente de backend.**
 
 **Contexto.** A rota `*` do `App.tsx` reencaminhava qualquer endereço desconhecido para `/` em silêncio: quem errava um link ou abria um link antigo caía na página inicial sem saber que errou. A app não tinha ecrã de 404.
 
@@ -2747,7 +2747,7 @@ Problemas, por categoria OWASP: banimento que não fechava a sessão nem tirava 
 
 ### Favicon nos resultados de pesquisa (22/10/2026)
 
-**Estado: implementada em `feat/favicon-ico`, frontend Fase 48; por validar depois do deploy. Sem componente de backend.** (O Adendo v1.73, a landing page, está na branch `feat/landing-page` e não foi para `main`; a numeração mantém-se para quando entrar.)
+**Estado: em produção — frontend Fase 48, em `main` pelo merge `136479e` (confirmado a 08/12/2026: `/favicon.ico` responde 200 e o `index.html` publicado tem as duas ligações); falta pedir a indexação no Search Console. Sem componente de backend.** (O Adendo v1.73, a landing page, chegou a `main` pelo merge `04e5977` e foi revertido em `099b973`; o código está na branch `feat/landing-page` e a numeração mantém-se para quando voltar a entrar.)
 
 **Contexto.** Os resultados do Google para `www.piquetepro24.co.mz` mostravam o título e a descrição certos, mas o globo por omissão no lugar do logótipo. O ícone estava ligado só por `<link rel="icon" href="/pwa-192x192.png">` e não havia `/favicon.ico`, que rastreadores e browsers antigos pedem à raiz sem ler o HTML.
 
