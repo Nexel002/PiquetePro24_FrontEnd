@@ -3,7 +3,7 @@
 | Campo | Detalhe |
 |---|---|
 | Projeto | Marketplace de Serviços Locais PWA (Moçambique) |
-| Versão | 1.1 + Adendos v1.2 a [v1.77](#adendo-v177) (o último adendo é sempre o mais recente; um adendo prevalece sobre o corpo original e sobre os adendos anteriores que contradiga) |
+| Versão | 1.1 + Adendos v1.2 a [v1.78](#adendo-v178) (o último adendo é sempre o mais recente; um adendo prevalece sobre o corpo original e sobre os adendos anteriores que contradiga) |
 | Autor | Engenheiro de Software Lead |
 | Estado | **Em produção** (backend no Fly.io, frontend na Vercel) desde 12/10/2026; ~~Aprovado para Desenvolvimento (Sprint 0)~~ — revisto a 21/10/2026 (Adendo v1.65) |
 
@@ -2842,3 +2842,25 @@ DNS confirmado a 08/12/2026: MX do Zoho, SPF `v=spf1 include:zohomail.com ~all`,
 **Critérios de entrega correspondentes:** backend, Fase 38; frontend, publicação P8.
 
 **Notas de deploy:** backend sem impacto em produção (um script e documentação; o deploy republica o mesmo código). Frontend: o monitor só começa a correr quando o `monitor.yml` estiver em `main`; correr uma vez à mão (Actions → Monitor → Run workflow) para confirmar.
+
+## Adendo v1.78
+
+### Migração para o ESLint 9 nos dois repositórios (08/12/2026)
+
+**Estado: implementada em `chore/eslint-9` (backend e frontend); lint, build, testes e E2E verdes nos dois. Sem impacto no que corre em produção (só ferramentas de desenvolvimento). Pedido do utilizador.**
+
+**Contexto.** Os dois repositórios estavam no ESLint 8 (`.eslintrc`), que deixou de ter suporte. O PR do grupo «desenvolvimento» do Dependabot no frontend falhava porque o `eslint-plugin-react-refresh` 0.5 exige ESLint 9; ficou na 0.4, com uma regra de exclusão no `dependabot.yml`, à espera desta migração. No backend, o Dependabot propõe o ESLint 10, que já não lê `.eslintrc`.
+
+**Decisão.**
+- **ESLint 9.39 em formato flat** (`eslint.config.js`, com `defineConfig` de `eslint/config`) em vez do `.eslintrc.json` (backend) e do `.eslintrc.cjs` (frontend), que saem. `@typescript-eslint/eslint-plugin` e `@typescript-eslint/parser` são substituídos pelo pacote `typescript-eslint` (8.75); entram `@eslint/js` e `globals`. O `eslint-config-prettier` fica na 9.1, por último.
+- **As mesmas regras:** comparadas com `--print-config` antes e depois. No backend, 65 regras activas iguais. No frontend, iguais as do TypeScript, dos hooks e do react-refresh; as diferenças são as do próprio `eslint:recommended` do ESLint 9 (sai `no-inner-declarations`; entram `no-constant-binary-expression`, `no-empty-static-block` e `no-unused-private-class-members`). Nenhuma acusa nada no código actual.
+- **O mesmo âmbito:** só `.ts` (backend) e `.ts`/`.tsx` (frontend), como antes com `--ext`; o script `lint` passa a `eslint .`. Os ficheiros `.js`/`.mjs`/`.cjs` continuam de fora (alargar é uma decisão à parte).
+- **Frontend:** `eslint-plugin-react-hooks` 4.6 → 5.2 (`recommended-latest`, as mesmas duas regras) e `eslint-plugin-react-refresh` 0.4 → 0.5.8. Sai do `dependabot.yml` a regra que ignorava a 0.5.
+
+**Notas.**
+- O `react-refresh` 0.5 é mais estrito com `allowConstantExport`: passa a avisar das listas exportadas com `as const` em `MyServiceRequests.tsx` e `ReceivedInvitations.tsx` (Fase 49). Os avisos passam de 2 a 4, sem erros; o efeito é só que, em desenvolvimento, o Vite recarrega essas páginas inteiras em vez de as actualizar no sítio. Resolve-se movendo as listas para um ficheiro à parte, se valer a pena.
+- O ESLint 10 fica para depois (o PR do Dependabot no backend continua aberto): com a configuração já em flat, passa a ser uma subida de versão e não uma migração.
+
+**Critérios de entrega correspondentes:** backend, backlog técnico (migrações de dependências); frontend, item do Dependabot no estado do plano.
+
+**Notas de deploy:** nada a fazer em produção. O merge no backend republica o mesmo código; a Vercel republica o mesmo bundle.
