@@ -1,3 +1,5 @@
+// Corre em Node (lê ficheiros ou o ambiente): o Vitest 5 já não traz os tipos do Node.
+/// <reference types="node" />
 import { describe, expect, it } from 'vitest'
 import { compararVersoes, dataValida, novidadesDesde, validarHistorico } from './versoes'
 
