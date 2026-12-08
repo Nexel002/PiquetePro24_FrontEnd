@@ -11,7 +11,7 @@
 
 ## 0. Leitura rápida — regras em vigor (22/10/2026)
 
-Com 64 adendos, a regra actual de uma área está muitas vezes no adendo mais recente que a tocou e não no corpo. Esta tabela aponta para lá. É um índice, não substitui os adendos; actualizar a linha da área sempre que um adendo novo mudar uma regra.
+Com mais de 70 adendos, a regra actual de uma área está muitas vezes no adendo mais recente que a tocou e não no corpo. Esta tabela aponta para lá. É um índice, não substitui os adendos; actualizar a linha da área sempre que um adendo novo mudar uma regra.
 
 | Área | Regra em vigor | Onde |
 |---|---|---|
@@ -2726,7 +2726,7 @@ Problemas, por categoria OWASP: banimento que não fechava a sessão nem tirava 
 
 ### Página 404 (22/10/2026)
 
-**Estado: implementada em `feat/pagina-404`, frontend Fase 46, versão 0.5.0; por validar no browser e no telemóvel. Sem componente de backend.**
+**Estado: em produção — frontend Fase 46, versão 0.5.0, em `main` pelo merge `6e44918` (confirmado a 08/12/2026: o ecrã está no bundle publicado); por validar no browser e no telemóvel. Sem componente de backend.**
 
 **Contexto.** A rota `*` do `App.tsx` reencaminhava qualquer endereço desconhecido para `/` em silêncio: quem errava um link ou abria um link antigo caía na página inicial sem saber que errou. A app não tinha ecrã de 404.
 
@@ -2747,7 +2747,7 @@ Problemas, por categoria OWASP: banimento que não fechava a sessão nem tirava 
 
 ### Favicon nos resultados de pesquisa (22/10/2026)
 
-**Estado: implementada em `feat/favicon-ico`, frontend Fase 48; por validar depois do deploy. Sem componente de backend.** (O Adendo v1.73, a landing page, está na branch `feat/landing-page` e não foi para `main`; a numeração mantém-se para quando entrar.)
+**Estado: em produção — frontend Fase 48, em `main` pelo merge `136479e` (confirmado a 08/12/2026: `/favicon.ico` responde 200 e o `index.html` publicado tem as duas ligações); falta pedir a indexação no Search Console. Sem componente de backend.** (O Adendo v1.73, a landing page, chegou a `main` pelo merge `04e5977` e foi revertido em `099b973`; o código está na branch `feat/landing-page` e a numeração mantém-se para quando voltar a entrar.)
 
 **Contexto.** Os resultados do Google para `www.piquetepro24.co.mz` mostravam o título e a descrição certos, mas o globo por omissão no lugar do logótipo. O ícone estava ligado só por `<link rel="icon" href="/pwa-192x192.png">` e não havia `/favicon.ico`, que rastreadores e browsers antigos pedem à raiz sem ler o HTML.
 
@@ -2761,7 +2761,7 @@ Problemas, por categoria OWASP: banimento que não fechava a sessão nem tirava 
 
 ### Refacção e consolidação do fluxo de ecrãs (28/10/2026)
 
-**Estado: implementada em `refactor/fluxo-de-telas`, frontend Fase 49, versão 0.6.0; por validar no browser. Sem componente de backend.**
+**Estado: em `main` a 08/12/2026 — frontend Fase 49, versão 0.6.0; por validar no browser. Sem componente de backend.**
 
 **Contexto.** Com o crescimento incremental da aplicação ao longo de 48 fases, acumularam-se ecrãs isolados para acções correlacionadas, duplicações de listagens e caminhos órfãos na navegação: dois ecrãs separados para completar telefone e localização no onboarding; quatro rotas de cliente para gerir pedidos (`/os-meus-pedidos`, `/os-meus-pedidos/:id/propostas`, `/servicos-recorrentes`, `/os-meus-profissionais`) mais um bloco duplicado de histórico dentro de `/perfil`; dois componentes quase idênticos para criar pedido (`NewServiceRequest` e `SolicitarServico`); três rotas de trabalho para o profissional (`/pedidos-recebidos`, `/trabalhos-aceites`, `/pedidos-proximos` órfã); dois ecrãs separados para documentos de verificação (`/verificacao-identidade` e `/credenciais`); e separadores redundantes no painel de administração (`Painel` vs. `Métricas`, `Relatórios` vs. `Procura`, e `Administradores` fora de `Utilizadores`).
 
@@ -2790,7 +2790,7 @@ Problemas, por categoria OWASP: banimento que não fechava a sessão nem tirava 
 
 ### Lista de utilizadores do painel: grupos, totais e redesenho (29/10/2026)
 
-**Estado: backend Fase 37 em `feat/admin-utilizadores-por-grupo`, frontend Fase 50 em `refactor/fluxo-de-telas`; ambos por fundir em `main`. Pedido do utilizador. Sem migrations nem variáveis de ambiente.**
+**Estado: em `main` a 08/12/2026 — backend Fase 37 (fundido primeiro), frontend Fase 50 (depois); por validar contra a base real e no browser. Pedido do utilizador. Sem migrations nem variáveis de ambiente.**
 
 **Decisão.** Os separadores de `/admin/utilizadores` passam de Todos/Clientes/Profissionais/Técnicos/Administradores a **Todos, Clientes, Técnicos, Empresas, Administradores**, com o total em cada um e o separador activo sublinhado.
 - **Grupos (decisão do utilizador):** «Técnicos» = `TECHNICIAN` + `PROFESSIONAL` singular (incluindo `professional_type` nulo); «Empresas» = `PROFESSIONAL` + `COMPANY`. Cada conta cai em exactamente um grupo, por isso Clientes + Técnicos + Empresas + Administradores = Todos. O separador «Profissionais» deixou de existir.
